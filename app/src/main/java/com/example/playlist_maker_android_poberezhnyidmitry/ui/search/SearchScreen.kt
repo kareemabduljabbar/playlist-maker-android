@@ -53,13 +53,14 @@ import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPCursorBlu
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPLightGray
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPTextGray
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPWhite
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SearchScreen(
-    searchViewModel: SearchViewModel,
     navigateToDetailScreen: (Track) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    searchViewModel: SearchViewModel = koinViewModel(),
 ) {
     val screenState by searchViewModel.searchScreenState.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }

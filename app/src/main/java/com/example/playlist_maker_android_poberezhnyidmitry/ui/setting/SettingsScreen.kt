@@ -2,7 +2,6 @@ package com.example.playlist_maker_android_poberezhnyidmitry.ui.setting
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.example.playlist_maker_android_poberezhnyidmitry.R
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPBlack
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPTextGray
@@ -165,7 +165,10 @@ private fun shareApp(context: Context, message: String) {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, message)
     }
-    context.startActivity(Intent.createChooser(shareIntent, null))
+    val chooserIntent = Intent.createChooser(shareIntent, null)
+    if (chooserIntent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(chooserIntent)
+    }
 }
 
 private fun writeToSupport(
@@ -175,17 +178,21 @@ private fun writeToSupport(
     body: String
 ) {
     val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("mailto:")
+        data = "mailto:".toUri()
         putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
         putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, body)
     }
-    context.startActivity(emailIntent)
+    if (emailIntent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(emailIntent)
+    }
 }
 
 private fun openUserAgreement(context: Context, link: String) {
-    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
-    context.startActivity(browserIntent)
+    val browserIntent = Intent(Intent.ACTION_VIEW, link.toUri())
+    if (browserIntent.resolveActivity(context.packageManager) != null) {
+        context.startActivity(browserIntent)
+    }
 }
 
 @Composable

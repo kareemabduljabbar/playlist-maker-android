@@ -7,7 +7,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.model.Track
-import com.example.playlist_maker_android_poberezhnyidmitry.presentation.SearchViewModel
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.main.MainScreen
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.search.DetailsScreen
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.search.SearchScreen
@@ -17,8 +16,7 @@ import com.google.gson.Gson
 @Composable
 fun PlaylistHost(
     navController: NavHostController,
-    gson: Gson,
-    searchViewModel: SearchViewModel
+    gson: Gson
 ) {
     NavHost(
         navController = navController,
@@ -35,7 +33,6 @@ fun PlaylistHost(
 
         composable(route = Screen.SEARCH.route) {
             SearchScreen(
-                searchViewModel = searchViewModel,
                 navigateToDetailScreen = { track ->
                     val trackJson = Uri.encode(gson.toJson(track))
                     navController.navigate("details/$trackJson")

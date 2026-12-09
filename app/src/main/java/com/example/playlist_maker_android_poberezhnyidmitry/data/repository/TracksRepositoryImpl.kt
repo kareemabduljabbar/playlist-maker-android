@@ -1,4 +1,4 @@
-package com.example.playlist_maker_android_poberezhnyidmitry.data.network
+package com.example.playlist_maker_android_poberezhnyidmitry.data.repository
 
 import com.example.playlist_maker_android_poberezhnyidmitry.data.NetworkClient
 import com.example.playlist_maker_android_poberezhnyidmitry.data.dto.TrackDto
@@ -29,21 +29,6 @@ class TracksRepositoryImpl(
             return response.results.map { it.toTrack() }
         }
         return emptyList()
-    }
-
-    override suspend fun loadSomeData(): List<Track> {
-        delay(5000L)
-        return emptyList()
-    }
-
-    override suspend fun loadTrackDetail(trackId: Long): Track {
-        delay(3000L)
-        return Track(
-            id = trackId,
-            trackName = "Test Track",
-            artistName = "Test Artist",
-            trackTime = "3:45",
-        )
     }
 
     override suspend fun searchTracksContains(expression: String): List<Track> {

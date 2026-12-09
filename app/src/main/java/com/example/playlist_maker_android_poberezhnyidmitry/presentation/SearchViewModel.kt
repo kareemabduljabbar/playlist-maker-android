@@ -6,6 +6,7 @@ import com.example.playlist_maker_android_poberezhnyidmitry.domain.api.TracksRep
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SearchViewModel(
@@ -17,17 +18,17 @@ class SearchViewModel(
 
     fun searchTracks(query: String) {
         viewModelScope.launch {
-            _searchScreenState.value = SearchState.Searching
+            _searchScreenState.update { SearchState.Searching }
             try {
                 val result = trackRepository.searchTracksContains(query)
-                _searchScreenState.value = SearchState.Success(result)
+                _searchScreenState.update { SearchState.Success(result) }
             } catch (e: Exception) {
-                _searchScreenState.value = SearchState.Fail("Ошибка при поиске: ${e.message}")
+                _searchScreenState.update { SearchState.Fail("Ошибка при поиске: ${e.message}") }
             }
         }
     }
 
     fun clearSearch() {
-        _searchScreenState.value = SearchState.Initial
+        _searchScreenState.update { SearchState.Initial }
     }
 }
