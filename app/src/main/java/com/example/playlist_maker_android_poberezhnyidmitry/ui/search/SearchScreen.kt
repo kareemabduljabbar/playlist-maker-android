@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -25,19 +27,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +51,7 @@ import com.example.playlist_maker_android_poberezhnyidmitry.R
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.model.Track
 import com.example.playlist_maker_android_poberezhnyidmitry.presentation.SearchState
 import com.example.playlist_maker_android_poberezhnyidmitry.presentation.SearchViewModel
+import com.example.playlist_maker_android_poberezhnyidmitry.ui.components.TopBar
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPBlack
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPBlue
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPCursorBlue
@@ -63,8 +68,20 @@ fun SearchScreen(
     searchViewModel: SearchViewModel = koinViewModel(),
 ) {
     val screenState by searchViewModel.searchScreenState.collectAsState()
+    val history by searchViewModel.history.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
+    var isFocused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(query) {
+        searchViewModel.updateQuery(query)
+    }
+
+    LaunchedEffect(screenState) {
+        if (screenState is SearchState.Success) {
+            focusManager.clearFocus()
+        }
+    }
 
     Column(
         modifier = modifier
@@ -80,17 +97,20 @@ fun SearchScreen(
         SearchField(
             query = query,
             onQueryChange = { newQuery -> query = newQuery },
-            onSearchClick = {
-                if (query.isNotBlank()) {
-                    searchViewModel.searchTracks(query)
-                    focusManager.clearFocus()
-                }
-            },
             onClearClick = {
                 query = ""
                 searchViewModel.clearSearch()
-            }
+            },
+            onSearchAction = { focusManager.clearFocus() },
+            onFocusChange = { isFocused = it }
         )
+
+        if (isFocused && query.isEmpty() && history.isNotEmpty()) {
+            HistoryRequests(
+                historyList = history,
+                onClick = { word -> query = word }
+            )
+        }
 
         SearchResults(
             screenState = screenState,
@@ -106,8 +126,9 @@ fun SearchScreen(
 private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
-    onSearchClick: () -> Unit,
     onClearClick: () -> Unit,
+    onSearchAction: () -> Unit,
+    onFocusChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -130,7 +151,9 @@ private fun SearchField(
         TextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .onFocusChanged { focusState -> onFocusChange(focusState.isFocused) },
             textStyle = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 19.sp,
@@ -153,7 +176,6 @@ private fun SearchField(
                     tint = YPTextGray,
                     modifier = Modifier
                         .size(16.dp)
-                        .clickable(onClick = onSearchClick)
                 )
             },
             trailingIcon = {
@@ -172,7 +194,7 @@ private fun SearchField(
                 }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onSearchClick() }),
+            keyboardActions = KeyboardActions(onSearch = { onSearchAction() }),
             shape = RoundedCornerShape(8.dp),
             colors = TextFieldDefaults.colors(
                 focusedTextColor = YPBlack,
@@ -192,6 +214,47 @@ private fun SearchField(
                 unfocusedTrailingIconColor = YPTextGray
             )
         )
+    }
+}
+
+@Composable
+private fun HistoryRequests(
+    historyList: List<String>,
+    onClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(max = 200.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        items(historyList.size) { index ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(45.dp)
+                    .clickable { onClick(historyList[index]) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_history),
+                    contentDescription = null,
+                    tint = YPTextGray,
+                    modifier = Modifier.size(16.dp)
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = historyList[index],
+                    color = YPBlack,
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
     }
 }
 
@@ -277,41 +340,5 @@ private fun InformerState(
                 textAlign = TextAlign.Center
             )
         }
-    }
-}
-
-@Composable
-private fun TopBar(
-    title: String,
-    onBackClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .padding(start = 4.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(
-            onClick = onBackClick,
-            modifier = Modifier.size(48.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.back),
-                tint = YPBlack,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        Text(
-            text = title,
-            modifier = Modifier.padding(start = 12.dp),
-            color = YPBlack,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,11 +28,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.example.playlist_maker_android_poberezhnyidmitry.R
+import com.example.playlist_maker_android_poberezhnyidmitry.ui.components.TopBar
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPBlack
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPTextGray
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPWhite
@@ -192,41 +191,5 @@ private fun openUserAgreement(context: Context, link: String) {
     val browserIntent = Intent(Intent.ACTION_VIEW, link.toUri())
     if (browserIntent.resolveActivity(context.packageManager) != null) {
         context.startActivity(browserIntent)
-    }
-}
-
-@Composable
-private fun TopBar(
-    title: String,
-    onBackClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .padding(start = 4.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(
-            onClick = onBackClick,
-            modifier = Modifier.size(48.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.back),
-                tint = YPBlack,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        Text(
-            text = title,
-            modifier = Modifier.padding(start = 12.dp),
-            color = YPBlack,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

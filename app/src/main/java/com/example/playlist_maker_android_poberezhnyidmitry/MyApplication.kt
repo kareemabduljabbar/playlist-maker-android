@@ -2,6 +2,7 @@ package com.example.playlist_maker_android_poberezhnyidmitry
 
 import android.app.Application
 import com.example.playlist_maker_android_poberezhnyidmitry.data.di.repositoryModule
+import com.example.playlist_maker_android_poberezhnyidmitry.presentation.PlaylistsViewModel
 import com.example.playlist_maker_android_poberezhnyidmitry.presentation.SearchViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
@@ -14,7 +15,8 @@ class MyApplication : Application() {
 
         startKoin {
             val viewModelModule = module {
-                viewModel { SearchViewModel(get()) }
+                viewModel { SearchViewModel(get(), get()) }
+                viewModel { PlaylistsViewModel(get(), get()) }
             }
             modules(repositoryModule, viewModelModule)
         }

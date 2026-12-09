@@ -15,6 +15,22 @@
     <string name="duration" translatable="false">Длительность</string>
     <string name="track_placeholder" translatable="false">Обложка трека</string>
 
+    <string name="add_to_playlist" translatable="false">Добавить в плейлист</string>
+    <string name="add_to_favorites" translatable="false">Добавить в избранное</string>
+    <string name="remove_from_favorites" translatable="false">Удалить из избранного</string>
+
+    <string name="new_playlist" translatable="false">Новый плейлист</string>
+    <string name="playlist_name" translatable="false">Название</string>
+    <string name="playlist_description" translatable="false">Описание</string>
+    <string name="save" translatable="false">Сохранить</string>
+
+    <plurals name="playlist_tracks_count" translatable="false">
+        <item quantity="one">%d трек</item>
+        <item quantity="few">%d трека</item>
+        <item quantity="many">%d треков</item>
+        <item quantity="other">%d трека</item>
+    </plurals>
+
     <string name="dark_theme" translatable="false">Тёмная тема</string>
     <string name="share_app" translatable="false">Поделиться приложением</string>
     <string name="write_to_support" translatable="false">Написать разработчикам</string>

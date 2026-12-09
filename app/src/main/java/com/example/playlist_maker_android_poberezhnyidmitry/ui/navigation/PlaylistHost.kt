@@ -7,7 +7,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.model.Track
+import com.example.playlist_maker_android_poberezhnyidmitry.ui.favorites.FavoritesScreen
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.main.MainScreen
+import com.example.playlist_maker_android_poberezhnyidmitry.ui.playlists.NewPlaylistScreen
+import com.example.playlist_maker_android_poberezhnyidmitry.ui.playlists.PlaylistsScreen
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.search.DetailsScreen
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.search.SearchScreen
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.setting.SettingsScreen
@@ -25,8 +28,8 @@ fun PlaylistHost(
         composable(route = Screen.MAIN.route) {
             MainScreen(
                 onSearchClick = { navController.navigateToScreen(Screen.SEARCH) },
-                onPlaylistsClick = {},
-                onFavoritesClick = {},
+                onPlaylistsClick = { navController.navigateToScreen(Screen.PLAYLISTS) },
+                onFavoritesClick = { navController.navigateToScreen(Screen.FAVORITES) },
                 onSettingsClick = { navController.navigateToScreen(Screen.SETTINGS) }
             )
         }
@@ -37,6 +40,25 @@ fun PlaylistHost(
                     val trackJson = Uri.encode(gson.toJson(track))
                     navController.navigate("details/$trackJson")
                 },
+                onBackClick = { navController.navigateBack() }
+            )
+        }
+
+        composable(route = Screen.PLAYLISTS.route) {
+            PlaylistsScreen(
+                navigateToNewPlaylist = { navController.navigateToScreen(Screen.NEW_PLAYLIST) },
+                onBackClick = { navController.navigateBack() }
+            )
+        }
+
+        composable(route = Screen.NEW_PLAYLIST.route) {
+            NewPlaylistScreen(
+                onBackClick = { navController.navigateBack() }
+            )
+        }
+
+        composable(route = Screen.FAVORITES.route) {
+            FavoritesScreen(
                 onBackClick = { navController.navigateBack() }
             )
         }
