@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.api.SearchHistoryRepository
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.api.TracksRepository
-import java.io.IOException
+import com.example.playlist_maker_android_poberezhnyidmitry.domain.model.Resource
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +29,7 @@ class SearchViewModel(
     val history: StateFlow<List<String>> = _history.asStateFlow()
 
     private var searchJob: Job? = null
+    private var lastSearchRequest: String = ""
 
     init {
         viewModelScope.launch {
@@ -37,6 +38,7 @@ class SearchViewModel(
                 .distinctUntilChanged()
                 .collect { query ->
                     if (query.isBlank()) {
+                        searchJob?.cancel()
                         _searchScreenState.update { SearchState.Initial }
                     } else {
                         performSearch(query)
@@ -54,20 +56,32 @@ class SearchViewModel(
     }
 
     fun clearSearch() {
+        searchJob?.cancel()
+        lastSearchRequest = ""
         _searchScreenState.update { SearchState.Initial }
+    }
+
+    fun retrySearch() {
+        if (lastSearchRequest.isNotBlank()) {
+            performSearch(lastSearchRequest)
+        }
     }
 
     private fun performSearch(request: String) {
         searchJob?.cancel()
+        lastSearchRequest = request
         searchJob = viewModelScope.launch {
-            try {
-                _searchScreenState.update { SearchState.Searching }
-                searchHistoryRepository.addToHistory(request)
-                _history.value = searchHistoryRepository.getHistory()
-                val foundTracks = tracksRepository.searchTracks(expression = request)
-                _searchScreenState.update { SearchState.Success(foundList = foundTracks) }
-            } catch (e: IOException) {
-                _searchScreenState.update { SearchState.Fail(e.message.orEmpty()) }
+            _searchScreenState.update { SearchState.Searching }
+            searchHistoryRepository.addToHistory(request)
+            _history.value = searchHistoryRepository.getHistory()
+            when (val result = tracksRepository.searchTracks(expression = request)) {
+                is Resource.Success -> _searchScreenState.update {
+                    SearchState.Success(foundList = result.data.orEmpty())
+                }
+
+                is Resource.Error -> _searchScreenState.update {
+                    SearchState.Fail(result.message.orEmpty())
+                }
             }
         }
     }

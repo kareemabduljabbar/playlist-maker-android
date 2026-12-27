@@ -8,7 +8,10 @@
 
     <string name="back" translatable="false">Назад</string>
     <string name="clear_search_query" translatable="false">Очистить поисковый запрос</string>
-    <string name="no_tracks_found" translatable="false">Ничего не найдено</string>
+    <string name="no_tracks_found" translatable="false">Ничего не нашлось</string>
+    <string name="connection_problems" translatable="false">Проблемы со связью</string>
+    <string name="download_failed" translatable="false">Загрузка не удалась. Проверьте подключение к интернету</string>
+    <string name="refresh" translatable="false">Обновить</string>
     <string name="check_connection" translatable="false">Проверьте подключение к интернету</string>
     <string name="arrow_forward" translatable="false">Перейти</string>
     <string name="track" translatable="false">Трек</string>
@@ -29,6 +32,13 @@
         <item quantity="few">%d трека</item>
         <item quantity="many">%d треков</item>
         <item quantity="other">%d трека</item>
+    </plurals>
+
+    <plurals name="playlist_duration_minutes" translatable="false">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минуты</item>
     </plurals>
 
     <string name="dark_theme" translatable="false">Тёмная тема</string>
