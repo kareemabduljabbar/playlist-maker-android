@@ -1,27 +1,40 @@
 package com.example.playlist_maker_android_poberezhnyidmitry.data.repository
 
-import com.example.playlist_maker_android_poberezhnyidmitry.data.DatabaseMock
+import com.example.playlist_maker_android_poberezhnyidmitry.data.database.AppDatabase
+import com.example.playlist_maker_android_poberezhnyidmitry.data.database.entity.PlaylistEntity
+import com.example.playlist_maker_android_poberezhnyidmitry.data.database.toPlaylist
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.api.PlaylistsRepository
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.model.Playlist
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class PlaylistsRepositoryImpl(
-    private val database: DatabaseMock,
+    database: AppDatabase,
 ) : PlaylistsRepository {
 
+    private val playlistsDao = database.playlistsDao()
+
     override fun getPlaylist(playlistId: Long): Flow<Playlist?> {
-        return database.getPlaylist(playlistId)
+        return playlistsDao.getPlaylistById(playlistId).map { it?.toPlaylist() }
     }
 
     override fun getAllPlaylists(): Flow<List<Playlist>> {
-        return database.getAllPlaylists()
+        return playlistsDao.getAllPlaylists().map { playlists ->
+            playlists.map { it.toPlaylist() }
+        }
     }
 
     override suspend fun addNewPlaylist(name: String, description: String) {
-        database.addNewPlaylist(name, description, null)
+        playlistsDao.insertPlaylist(
+            PlaylistEntity(
+                name = name,
+                description = description,
+            )
+        )
     }
 
     override suspend fun deletePlaylistById(id: Long) {
-        database.deletePlaylistById(playlistId = id)
+        playlistsDao.deletePlaylistById(id)
+        playlistsDao.deletePlaylistTracks(id)
     }
 }
