@@ -5,6 +5,7 @@ import com.example.playlist_maker_android_poberezhnyidmitry.data.dto.BaseRespons
 import com.example.playlist_maker_android_poberezhnyidmitry.data.dto.TracksSearchRequest
 import com.example.playlist_maker_android_poberezhnyidmitry.data.dto.TracksSearchResponse
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 
 class RetrofitNetworkClient(
@@ -23,6 +24,8 @@ class RetrofitNetworkClient(
                     errorMessage = "Invalid request type"
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: HttpException) {
             BaseResponse().apply {
                 resultCode = e.code()
