@@ -1,6 +1,5 @@
 package com.example.playlist_maker_android_poberezhnyidmitry.data.di
 
-import com.example.playlist_maker_android_poberezhnyidmitry.data.DatabaseMock
 import com.example.playlist_maker_android_poberezhnyidmitry.data.repository.PlaylistsRepositoryImpl
 import com.example.playlist_maker_android_poberezhnyidmitry.data.repository.SearchHistoryRepositoryImpl
 import com.example.playlist_maker_android_poberezhnyidmitry.data.repository.TracksRepositoryImpl
@@ -10,7 +9,6 @@ import com.example.playlist_maker_android_poberezhnyidmitry.domain.api.TracksRep
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single { DatabaseMock() }
     single<TracksRepository> {
         TracksRepositoryImpl(get(), get())
     }
