@@ -12,7 +12,7 @@ import org.koin.dsl.module
 val repositoryModule = module {
     single { DatabaseMock() }
     single<TracksRepository> {
-        TracksRepositoryImpl(get())
+        TracksRepositoryImpl(get(), get())
     }
     single<PlaylistsRepository> {
         PlaylistsRepositoryImpl(get())

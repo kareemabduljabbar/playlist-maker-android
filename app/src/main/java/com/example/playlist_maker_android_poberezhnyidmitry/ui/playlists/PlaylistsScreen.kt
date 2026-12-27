@@ -1,6 +1,7 @@
 package com.example.playlist_maker_android_poberezhnyidmitry.ui.playlists
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun PlaylistsScreen(
     navigateToNewPlaylist: () -> Unit,
+    navigateToPlaylist: (Long) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     playlistsViewModel: PlaylistsViewModel = koinViewModel(),
@@ -69,7 +71,11 @@ fun PlaylistsScreen(
                     .padding(top = 8.dp, start = 16.dp, end = 16.dp)
             ) {
                 items(playlists.size) { index ->
-                    PlaylistListItem(playlist = playlists[index])
+                    val playlist = playlists[index]
+                    PlaylistListItem(
+                        playlist = playlist,
+                        onClick = { navigateToPlaylist(playlist.id) }
+                    )
                     HorizontalDivider(
                         thickness = 0.5.dp,
                         color = YPLightGray
@@ -98,12 +104,14 @@ fun PlaylistsScreen(
 @Composable
 private fun PlaylistListItem(
     playlist: Playlist,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(61.dp),
+            .height(61.dp)
+            .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(

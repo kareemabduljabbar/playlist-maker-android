@@ -2,7 +2,7 @@ package com.example.playlist_maker_android_poberezhnyidmitry.ui.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -100,6 +102,7 @@ fun SearchScreen(
             onClearClick = {
                 query = ""
                 searchViewModel.clearSearch()
+                focusManager.clearFocus()
             },
             onSearchAction = { focusManager.clearFocus() },
             onFocusChange = { isFocused = it }
@@ -117,7 +120,8 @@ fun SearchScreen(
             modifier = Modifier
                 .weight(1f)
                 .padding(top = 16.dp),
-            onTrackClick = navigateToDetailScreen
+            onTrackClick = navigateToDetailScreen,
+            onRetryClick = searchViewModel::retrySearch
         )
     }
 }
@@ -262,7 +266,8 @@ private fun HistoryRequests(
 private fun SearchResults(
     screenState: SearchState,
     modifier: Modifier,
-    onTrackClick: (Track) -> Unit
+    onTrackClick: (Track) -> Unit,
+    onRetryClick: () -> Unit
 ) {
     when (screenState) {
         is SearchState.Initial -> Unit
@@ -283,13 +288,14 @@ private fun SearchResults(
             val tracks = screenState.foundList
             if (tracks.isEmpty()) {
                 InformerState(
+                    imageRes = R.drawable.ic_no_results,
                     titleText = stringResource(R.string.no_tracks_found),
                     modifier = modifier
                 )
             } else {
                 LazyColumn(
                     modifier = modifier,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    contentPadding = PaddingValues(start = 13.dp, end = 13.dp, bottom = 16.dp)
                 ) {
                     items(tracks.size) { index ->
                         TrackListItem(
@@ -303,8 +309,11 @@ private fun SearchResults(
 
         is SearchState.Fail -> {
             InformerState(
-                titleText = screenState.error,
-                subtitleText = stringResource(R.string.check_connection),
+                imageRes = R.drawable.ic_connection_error,
+                titleText = stringResource(R.string.connection_problems),
+                subtitleText = stringResource(R.string.download_failed),
+                buttonText = stringResource(R.string.refresh),
+                onButtonClick = onRetryClick,
                 modifier = modifier
             )
         }
@@ -313,32 +322,62 @@ private fun SearchResults(
 
 @Composable
 private fun InformerState(
+    imageRes: Int,
     titleText: String,
+    modifier: Modifier = Modifier,
     subtitleText: String? = null,
-    modifier: Modifier = Modifier
+    buttonText: String? = null,
+    onButtonClick: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(top = 86.dp, start = 24.dp, end = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Image(
+            painter = painterResource(id = imageRes),
+            contentDescription = null,
+            modifier = Modifier.size(120.dp)
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = titleText,
-            fontSize = 18.sp,
+            fontSize = 19.sp,
             color = YPBlack,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            lineHeight = 22.sp
         )
 
         subtitleText?.let {
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = it,
-                fontSize = 14.sp,
-                color = YPTextGray,
-                textAlign = TextAlign.Center
+                fontSize = 19.sp,
+                color = YPBlack,
+                textAlign = TextAlign.Center,
+                lineHeight = 22.sp
             )
+        }
+
+        if (buttonText != null && onButtonClick != null) {
+            Spacer(modifier = Modifier.height(24.dp))
+            Button(
+                onClick = onButtonClick,
+                modifier = Modifier.height(36.dp),
+                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = YPBlue,
+                    contentColor = YPWhite
+                )
+            ) {
+                Text(
+                    text = buttonText,
+                    fontSize = 14.sp
+                )
+            }
         }
     }
 }

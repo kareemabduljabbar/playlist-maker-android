@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,11 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.playlist_maker_android_poberezhnyidmitry.R
 import com.example.playlist_maker_android_poberezhnyidmitry.domain.model.Track
 import com.example.playlist_maker_android_poberezhnyidmitry.ui.theme.YPBlack
@@ -45,7 +48,7 @@ fun TrackListItem(
         Box(
             modifier = Modifier
                 .size(45.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(2.dp))
                 .background(YPLightGray),
             contentAlignment = Alignment.Center
         ) {
@@ -55,6 +58,15 @@ fun TrackListItem(
                 tint = YPTextGray,
                 modifier = Modifier.size(20.dp)
             )
+
+            if (track.image.isNotBlank()) {
+                AsyncImage(
+                    model = track.image,
+                    contentDescription = stringResource(R.string.track_placeholder),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(8.dp))
